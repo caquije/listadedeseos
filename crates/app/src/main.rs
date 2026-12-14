@@ -128,6 +128,8 @@ mod root {
 
     pub fn run() {
         console_error_panic_hook::set_once();
+        // El modo demo siembra datos (spawn_local) antes de montar la app: el ejecutor debe existir ya.
+        let _ = any_spawner::Executor::init_wasm_bindgen();
         let Some(service) = build_service() else {
             leptos::mount::mount_to_body(|| {
                 view! {

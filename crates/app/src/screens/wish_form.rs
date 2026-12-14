@@ -27,6 +27,13 @@ struct NewPhoto {
     preview: Option<String>,
 }
 
+/// Primer archivo de la lista que sea una imagen.
+fn first_image(files: &web_sys::FileList) -> Option<web_sys::File> {
+    (0..files.length())
+        .filter_map(|i| files.get(i))
+        .find(|f| f.type_().starts_with("image/"))
+}
+
 fn forget_preview(photo: &Option<NewPhoto>) {
     if let Some(url) = photo.as_ref().and_then(|p| p.preview.as_deref()) {
         let _ = Url::revoke_object_url(url);
@@ -114,6 +121,7 @@ fn WishFormBody(
     // Cada elección de foto sube el contador; los resultados viejos se ignoran.
     let photo_gen = StoredValue::new(0u32);
     let file_input = NodeRef::<leptos::html::Input>::new();
+    let dragging = RwSignal::new(false);
     let preview_src = move || {
         new_photo
             .with(|p| p.as_ref().and_then(|p| p.preview.clone()))
@@ -123,11 +131,12 @@ fn WishFormBody(
 
     on_cleanup(move || new_photo.with_untracked(forget_preview));
 
-    let on_file = move |ev: web_sys::Event| {
-        let input: HtmlInputElement = ev.target().unwrap().unchecked_into();
-        let Some(file) = input.files().and_then(|files| files.get(0)) else {
+    // Una foto puede llegar por el selector, arrastrada o pegada: las tres pasan por aquí.
+    let pick_photo = move |file: web_sys::File| {
+        if !file.type_().starts_with("image/") {
+            photo_error.set(Some("Ese archivo no es una imagen.".to_string()));
             return;
-        };
+        }
         photo_error.set(None);
         photo_busy.set(true);
         photo_gen.update_value(|g| *g += 1);
@@ -158,6 +167,46 @@ fn WishFormBody(
             photo_busy.set(false);
         });
     };
+    let on_file = move |ev: web_sys::Event| {
+        let input: HtmlInputElement = ev.target().unwrap().unchecked_into();
+        if let Some(file) = input.files().and_then(|files| files.get(0)) {
+            pick_photo(file);
+        }
+    };
+
+    // Pegar (Ctrl+V) y soltar una imagen funcionan en cualquier parte del formulario abierto.
+    // El cuerpo del formulario solo existe mientras está abierto, así que los oyentes también.
+    let paste_listener = window_event_listener(leptos::ev::paste, move |ev| {
+        let Some(files) = ev.clipboard_data().and_then(|data| data.files()) else {
+            return;
+        };
+        if let Some(file) = first_image(&files) {
+            ev.prevent_default();
+            pick_photo(file);
+        }
+    });
+    // Sin esto, soltar fuera de la zona haría que el navegador abra la imagen y se pierda el formulario.
+    let dragover_listener = window_event_listener(leptos::ev::dragover, move |ev| {
+        ev.prevent_default();
+    });
+    let drop_listener = window_event_listener(leptos::ev::drop, move |ev| {
+        ev.prevent_default();
+        dragging.set(false);
+        let Some(files) = ev.data_transfer().and_then(|data| data.files()) else {
+            return;
+        };
+        if files.length() > 0 {
+            match first_image(&files) {
+                Some(file) => pick_photo(file),
+                None => photo_error.set(Some("Ese archivo no es una imagen.".to_string())),
+            }
+        }
+    });
+    on_cleanup(move || {
+        paste_listener.remove();
+        dragover_listener.remove();
+        drop_listener.remove();
+    });
     let remove_photo = move |()| {
         new_photo.update(|slot| {
             forget_preview(slot);
@@ -329,14 +378,25 @@ fn WishFormBody(
                         view! { <img class="photo-preview" src=src alt=title.get() /> }
                     })
             }}
-            <input
-                id="campo-foto"
-                class="field__file"
-                type="file"
-                accept="image/*"
-                node_ref=file_input
-                on:change=on_file
-            />
+            <div
+                class="dropzone"
+                class:dropzone--active=move || dragging.get()
+                on:dragenter=move |_| dragging.set(true)
+                on:dragover=move |_| dragging.set(true)
+                on:dragleave=move |_| dragging.set(false)
+            >
+                <input
+                    id="campo-foto"
+                    class="field__file"
+                    type="file"
+                    accept="image/*"
+                    node_ref=file_input
+                    on:change=on_file
+                />
+                <p class="dropzone__hint">
+                    "También puedes arrastrar una imagen aquí o pegarla con Ctrl+V."
+                </p>
+            </div>
             <div class="field__meta">
                 <span class="field__error" role="alert">{move || photo_error.get()}</span>
                 {move || photo_busy.get().then_some("Preparando foto…")}
