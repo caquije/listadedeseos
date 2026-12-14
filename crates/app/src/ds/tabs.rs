@@ -15,9 +15,8 @@ pub fn SegmentedTabs(
         view! {
             <button
                 type="button"
-                role="tab"
                 class="tabs__tab"
-                aria-selected=move || (selected.get() == value).to_string()
+                aria-pressed=move || (selected.get() == value).to_string()
                 on:click=move |_| on_select.run(value)
             >
                 {label}
@@ -25,7 +24,7 @@ pub fn SegmentedTabs(
         }
     };
     view! {
-        <div class="tabs" role="tablist">
+        <div class="tabs" role="group" aria-label="Secciones">
             {tab(Tab::MyList, "Mi lista")}
             {tab(Tab::AllLists, "Ver listas")}
         </div>

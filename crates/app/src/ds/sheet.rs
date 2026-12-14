@@ -7,7 +7,7 @@ use super::button::{Button, ButtonVariant};
 #[component]
 pub fn Sheet(
     #[prop(into)] open: Signal<bool>,
-    title: &'static str,
+    #[prop(into)] title: Signal<String>,
     #[prop(into)] on_close: Callback<()>,
     children: Children,
 ) -> impl IntoView {
@@ -27,7 +27,7 @@ pub fn Sheet(
         <dialog
             node_ref=dialog
             class="sheet"
-            aria-label=title
+            aria-label=move || title.get()
             // Escape dispara `cancel`: lo manejamos nosotros para mantener el estado en sync.
             on:cancel=move |ev: web_sys::Event| {
                 ev.prevent_default();
@@ -35,7 +35,7 @@ pub fn Sheet(
             }
         >
             <div class="sheet__head">
-                <h2 class="sheet__title">{title}</h2>
+                <h2 class="sheet__title">{move || title.get()}</h2>
                 <Button variant=ButtonVariant::Ghost on_click=on_close>"Volver"</Button>
             </div>
             <div class="sheet__body">{children()}</div>

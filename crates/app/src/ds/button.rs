@@ -22,6 +22,7 @@ pub fn Button(
     variant: ButtonVariant,
     #[prop(into, default = Signal::stored(false))] busy: Signal<bool>,
     #[prop(into)] on_click: Callback<()>,
+    #[prop(default = "Guardando…")] busy_label: &'static str,
     children: Children,
 ) -> impl IntoView {
     view! {
@@ -29,9 +30,10 @@ pub fn Button(
             type="button"
             class=variant.class()
             disabled=move || busy.get()
+            aria-busy=move || busy.get().to_string()
             on:click=move |_| on_click.run(())
         >
-            {move || busy.get().then_some("Guardando…")}
+            {move || busy.get().then_some(busy_label)}
             <span style:display=move || if busy.get() { "none" } else { "inline" }>{children()}</span>
         </button>
     }

@@ -32,7 +32,7 @@ pub fn WishCard(
     if editable {
         // Toda la tarjeta es un botón; el enlace externo no puede ir dentro de él.
         view! {
-            <div class="stack">
+            <div class="wish-card">
                 <button
                     type="button"
                     class="wish"

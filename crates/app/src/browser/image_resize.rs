@@ -1,6 +1,3 @@
-// Lo consumirá el formulario de deseos (tarea posterior).
-#![allow(dead_code)]
-
 use deseos::ImageUpload;
 use js_sys::{Function, Promise, Uint8Array};
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
