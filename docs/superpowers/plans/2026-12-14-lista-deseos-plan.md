@@ -72,7 +72,7 @@ lista-deseos/
 
 ---
 
-### Tarea 1: Workspace y módulo `participantes`
+### Task 1: Workspace y módulo `participantes`
 
 **Archivos:**
 - Crear: `Cargo.toml`, `rust-toolchain.toml`, `crates/participantes/Cargo.toml`, `crates/participantes/src/lib.rs`
@@ -113,7 +113,7 @@ Lista exacta (id → nombre):
 
 ---
 
-### Tarea 2: Dominio de `deseos` (validación)
+### Task 2: Dominio de `deseos` (validación)
 
 **Archivos:**
 - Crear: `crates/deseos/Cargo.toml` (deps: `participantes`, `thiserror`, `url`, `async-trait`; feature `memory`), `crates/deseos/src/lib.rs`, `crates/deseos/src/domain.rs`
@@ -152,7 +152,7 @@ Reglas: recortar espacios en los tres campos; vacío tras recortar → `None` (o
 
 ---
 
-### Tarea 3: Puertos y casos de uso de `deseos`
+### Task 3: Puertos y casos de uso de `deseos`
 
 **Archivos:**
 - Crear: `crates/deseos/src/ports.rs`, `crates/deseos/src/service.rs`, `crates/deseos/src/memory.rs`
@@ -198,7 +198,7 @@ Orden de operaciones: validar primero (nada se sube si es inválido) y en `add` 
 
 ---
 
-### Tarea 4: Módulo `sesion`
+### Task 4: Módulo `sesion`
 
 **Archivos:**
 - Crear: `crates/sesion/Cargo.toml` (dep: `participantes`), `crates/sesion/src/lib.rs`
@@ -219,7 +219,7 @@ Orden de operaciones: validar primero (nada se sube si es inválido) y en `add` 
 
 ---
 
-### Tarea 5: Esquema de Supabase y adaptador `deseos-supabase`
+### Task 5: Esquema de Supabase y adaptador `deseos-supabase`
 
 **Archivos:**
 - Crear: `supabase/esquema.sql`
@@ -260,7 +260,7 @@ Orden de operaciones: validar primero (nada se sube si es inválido) y en `add` 
 
 ---
 
-### Tarea 6: Design system y base de la app
+### Task 6: Design system y base de la app
 
 **Archivos:**
 - Crear: `crates/app/Cargo.toml` (deps: `leptos` 0.8 con `csr`, `deseos`, `participantes`, `sesion`, `deseos-supabase`, `web-sys` con `Storage`, `File`, `Blob`, `HtmlCanvasElement`, `CanvasRenderingContext2d`, `ImageBitmap`, `wasm-bindgen-futures`, `console_error_panic_hook`), `Trunk.toml`, `index.html`
@@ -292,7 +292,7 @@ Orden de operaciones: validar primero (nada se sube si es inválido) y en `add` 
 
 ---
 
-### Tarea 7: Pantallas y recorridos
+### Task 7: Pantallas y recorridos
 
 **Archivos:**
 - Crear: `crates/app/src/screens/header.rs`, `choose_name.rs`, `my_list.rs`, `wish_form.rs`, `all_lists.rs`, `list_of.rs`
@@ -330,7 +330,7 @@ Comportamiento (copia exacta de las restricciones globales):
 
 ---
 
-### Tarea 8: Publicación en GitHub Pages y guía para Chris
+### Task 8: Publicación en GitHub Pages y guía para Chris
 
 **Archivos:**
 - Crear: `.github/workflows/pages.yml`, `LEEME.md`
