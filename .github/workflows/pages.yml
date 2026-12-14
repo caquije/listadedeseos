@@ -24,7 +24,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -42,7 +42,17 @@ jobs:
       - name: Pruebas
         run: cargo test --workspace --features deseos/memory
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
+
+      - name: Validar variables de Supabase
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error title=Falta configuración::Falta configurar SUPABASE_URL / SUPABASE_ANON_KEY en Settings → Secrets and variables → Actions → Variables"
+            exit 1
+          fi
 
       - name: Compilar el sitio
         working-directory: crates/app
@@ -55,10 +65,10 @@ jobs:
           trunk build --release --public-url "${PUBLIC_URL:-/${REPO_NAME}/}"
           cp dist/index.html dist/404.html
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: crates/app/dist
 
       - name: Publicar
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
