@@ -1,0 +1,12 @@
+[package]
+name = "deseos"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+participantes = { path = "../participantes" }
+thiserror = "2"
+url = "2"
+
+[features]
+memory = []
