@@ -16,7 +16,9 @@ Esta guía es para dejar la página publicada. No necesitas saber programar; sol
 En Supabase, ve a **Project Settings → API** y copia dos cosas:
 
 - **Project URL** (algo como `https://abcd1234.supabase.co`)
-- **anon public key** (un texto largo que empieza con `eyJ...`)
+- La clave pública, que puede ser cualquiera de estas dos (sirven las dos):
+  - **Publishable key** (empieza con `sb_publishable_...`): se ve en **Project Settings → API Keys**, en la pestaña principal de claves.
+  - **anon public key** (clave heredada, un texto largo que empieza con `eyJ...`): se ve en **Project Settings → API Keys**, en la pestaña **Legacy API Keys**.
 
 Son datos públicos, está bien que vayan en la página.
 
@@ -28,7 +30,7 @@ En este repositorio de GitHub:
 2. Ve a **Settings → Secrets and variables → Actions** y abre la pestaña **Variables**.
 3. Crea dos variables (botón **New repository variable**):
    - `SUPABASE_URL`: pega el Project URL.
-   - `SUPABASE_ANON_KEY`: pega la anon public key.
+   - `SUPABASE_ANON_KEY`: pega la clave (la publishable key o la anon public key).
 
 ## 4. Publicar
 
@@ -37,6 +39,14 @@ En este repositorio de GitHub:
 3. Si aparece una cruz roja, abre esa ejecución para ver qué falló y avísale a quien te ayuda con la página.
 
 La página también se vuelve a publicar sola cada vez que se actualiza la rama `main`.
+
+### Opcional: dirección propia
+
+Si el repositorio se llama `<usuario>.github.io`, o si usas un dominio propio, crea además una variable de repositorio `PUBLIC_URL` con el valor `/` (en la misma pestaña **Variables**) y vuelve a publicar.
+
+### Si la página deja de cargar los deseos
+
+Los proyectos gratuitos de Supabase se pausan después de más o menos una semana sin actividad. Entra al panel de Supabase y reactiva el proyecto (botón **Restore** o **Resume**); en unos minutos todo vuelve a funcionar.
 
 ## 5. Compartir el enlace
 

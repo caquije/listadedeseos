@@ -84,8 +84,9 @@ fn non_empty(text: &str) -> Option<&str> {
 }
 
 /// Antepone `https://` si falta el esquema y acepta solo http/https.
+/// Devuelve la URL normalizada (esquema en minúsculas).
 fn normalize_link(raw: &str) -> Result<String, WishError> {
-    let candidate = if raw.contains("://") {
+    let candidate = if has_scheme_with_slashes(raw) {
         raw.to_string()
     } else if has_scheme_prefix(raw) {
         // p. ej. `javascript:alert(1)`: no es un enlace web.
@@ -95,9 +96,19 @@ fn normalize_link(raw: &str) -> Result<String, WishError> {
     };
     let url = url::Url::parse(&candidate).map_err(|_| WishError::LinkInvalid)?;
     match url.scheme() {
-        "http" | "https" => Ok(candidate),
+        "http" | "https" => Ok(url.as_str().to_string()),
         _ => Err(WishError::LinkInvalid),
     }
+}
+
+/// `esquema://` justo al inicio: `[A-Za-z][A-Za-z0-9+.-]*` seguido de `://`.
+fn has_scheme_with_slashes(raw: &str) -> bool {
+    let Some((scheme, _)) = raw.split_once("://") else {
+        return false;
+    };
+    let mut chars = scheme.chars();
+    chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+        && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '.' | '-'))
 }
 
 /// `esquema:` = letras seguidas de `:` antes de cualquier `/` o `.`.
@@ -163,6 +174,25 @@ mod tests {
             .validate()
             .unwrap();
         assert_eq!(v.link.as_deref(), Some("https://www.falabella.com.pe/x"));
+    }
+
+    #[test]
+    fn capitalized_scheme_is_normalized() {
+        let v = draft("Libro", "", "Https://Example.com/x")
+            .validate()
+            .unwrap();
+        assert!(v.link.unwrap().starts_with("https://"));
+    }
+
+    #[test]
+    fn schemeless_link_with_url_in_query_gets_https() {
+        let v = draft("Libro", "", "www.x.com/r?u=https://y.com")
+            .validate()
+            .unwrap();
+        assert_eq!(
+            v.link.as_deref(),
+            Some("https://www.x.com/r?u=https://y.com")
+        );
     }
 
     #[test]

@@ -54,10 +54,13 @@ where
 {
     move || match resource.get() {
         None => view! { <SkeletonCards count=3 /> }.into_any(),
-        Some(Err(_)) => view! {
-            <Notice message=LOAD_ERROR on_retry=move |()| bump(refresh) />
+        Some(Err(e)) => {
+            leptos::logging::error!("{e:?}");
+            view! {
+                <Notice message=LOAD_ERROR on_retry=move |()| bump(refresh) />
+            }
+            .into_any()
         }
-        .into_any(),
         Some(Ok(wishes)) => render(wishes).into_any(),
     }
 }

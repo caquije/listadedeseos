@@ -6,6 +6,9 @@ pub fn Field(
     value: RwSignal<String>,
     #[prop(default = false)] multiline: bool,
     max_chars: usize,
+    /// Campo de enlace: teclado de URL y sin autocorrección ni mayúscula inicial.
+    #[prop(default = false)]
+    url: bool,
     #[prop(into, default = Signal::stored(None))] error: Signal<Option<String>>,
 ) -> impl IntoView {
     let id = format!("campo-{}", label.to_lowercase().replace(' ', "-"));
@@ -34,18 +37,21 @@ pub fn Field(
         }
         .into_any()
     } else {
-        view! {
+        let input = view! {
             <input
                 id=id.clone()
                 class="field__input"
-                type="text"
+                type=if url { "url" } else { "text" }
+                inputmode=url.then_some("url")
+                autocapitalize=url.then_some("off")
+                spellcheck=url.then_some("false")
                 aria-invalid=invalid
                 aria-describedby=describedby
                 prop:value=move || value.get()
                 on:input=on_input
             />
-        }
-        .into_any()
+        };
+        input.attr("autocorrect", url.then_some("off")).into_any()
     };
     view! {
         <div class="field">

@@ -111,6 +111,8 @@ fn WishFormBody(
     let had_photo = old_photo.get_untracked().is_some();
     let new_photo = RwSignal::new(None::<NewPhoto>);
     let photo_busy = RwSignal::new(false);
+    // Cada elección de foto sube el contador; los resultados viejos se ignoran.
+    let photo_gen = StoredValue::new(0u32);
     let file_input = NodeRef::<leptos::html::Input>::new();
     let preview_src = move || {
         new_photo
@@ -128,9 +130,18 @@ fn WishFormBody(
         };
         photo_error.set(None);
         photo_busy.set(true);
+        photo_gen.update_value(|g| *g += 1);
+        let my_gen = photo_gen.get_value();
         spawn_local(async move {
             let preview = Url::create_object_url_with_blob(&file).ok();
-            match shrink_image(file).await {
+            let result = shrink_image(file).await;
+            if photo_gen.try_get_value() != Some(my_gen) {
+                if let Some(url) = preview {
+                    let _ = Url::revoke_object_url(&url);
+                }
+                return;
+            }
+            match result {
                 Ok(upload) => {
                     new_photo.update(|slot| {
                         forget_preview(slot);
@@ -177,7 +188,11 @@ fn WishFormBody(
                 WishError::UnknownParticipant => general_error.set(message),
             }
         }
-        ServiceError::Unavailable(_) => general_error.set(Some(error.to_string())),
+        ServiceError::Unavailable(ref cause) => {
+            // Solo para quien depura en DevTools; el usuario ve el aviso genérico.
+            leptos::logging::error!("{}", cause.0);
+            general_error.set(Some(error.to_string()));
+        }
     };
     // `saving` es la guarda compartida de Guardar y Borrar (evita que se crucen);
     // `deleting` solo sirve para que el botón Guardar no muestre "Guardando…" al borrar.
@@ -298,7 +313,7 @@ fn WishFormBody(
 
     view! {
         <Field label="Título*" value=title max_chars=TITLE_MAX error=title_error />
-        <Field label="Enlace" value=link max_chars=LINK_MAX error=link_error />
+        <Field label="Enlace" value=link max_chars=LINK_MAX url=true error=link_error />
         <Field
             label="Descripción"
             value=description

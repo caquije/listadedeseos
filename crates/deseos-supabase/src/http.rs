@@ -17,8 +17,11 @@ fn net(e: impl std::fmt::Display) -> PortError {
 }
 
 fn with_auth(b: RequestBuilder, cfg: &SupabaseConfig) -> RequestBuilder {
-    b.header("apikey", &cfg.anon_key)
-        .header("Authorization", &format!("Bearer {}", cfg.anon_key))
+    let b = b.header("apikey", &cfg.anon_key);
+    match cfg.bearer() {
+        Some(value) => b.header("Authorization", &value),
+        None => b,
+    }
 }
 
 async fn checked(resp: Response) -> Result<Response, PortError> {
