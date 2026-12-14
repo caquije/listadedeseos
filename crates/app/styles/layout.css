@@ -1,0 +1,42 @@
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.hero {
+  padding: var(--space-6);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border-radius: var(--radius-lg);
+}
+.hero h1 {
+  font-size: var(--text-22);
+}
+
+@media (min-width: 900px) {
+  .app {
+    padding: var(--space-8);
+  }
+  .hero h1 {
+    font-size: var(--text-30);
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: var(--space-6);
+    align-items: start;
+  }
+}
