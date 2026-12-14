@@ -103,8 +103,9 @@ fn normalize_link(raw: &str) -> Result<String, WishError> {
 /// `esquema:` = letras seguidas de `:` antes de cualquier `/` o `.`.
 fn has_scheme_prefix(raw: &str) -> bool {
     let head = raw.split(['/', '.']).next().unwrap_or("");
-    head.split_once(':')
-        .is_some_and(|(scheme, _)| !scheme.is_empty() && scheme.chars().all(|c| c.is_ascii_alphabetic()))
+    head.split_once(':').is_some_and(|(scheme, _)| {
+        !scheme.is_empty() && scheme.chars().all(|c| c.is_ascii_alphabetic())
+    })
 }
 
 #[cfg(test)]
@@ -121,7 +122,10 @@ mod tests {
 
     #[test]
     fn blank_title_is_rejected() {
-        assert_eq!(draft("   ", "", "").validate(), Err(WishError::TitleRequired));
+        assert_eq!(
+            draft("   ", "", "").validate(),
+            Err(WishError::TitleRequired)
+        );
     }
 
     #[test]
@@ -155,7 +159,9 @@ mod tests {
 
     #[test]
     fn link_without_scheme_gets_https() {
-        let v = draft("Taza", "", "www.falabella.com.pe/x").validate().unwrap();
+        let v = draft("Taza", "", "www.falabella.com.pe/x")
+            .validate()
+            .unwrap();
         assert_eq!(v.link.as_deref(), Some("https://www.falabella.com.pe/x"));
     }
 

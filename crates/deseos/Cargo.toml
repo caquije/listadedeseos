@@ -5,8 +5,12 @@ edition = "2024"
 
 [dependencies]
 participantes = { path = "../participantes" }
+async-trait = "0.1"
 thiserror = "2"
 url = "2"
 
 [features]
 memory = []
+
+[dev-dependencies]
+futures = "0.3"
