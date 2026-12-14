@@ -179,8 +179,12 @@ fn WishFormBody(
         }
         ServiceError::Unavailable(_) => general_error.set(Some(error.to_string())),
     };
+    // `saving` es la guarda compartida de Guardar y Borrar (evita que se crucen);
+    // `deleting` solo sirve para que el botón Guardar no muestre "Guardando…" al borrar.
+    let deleting = RwSignal::new(false);
     let finish = move |result: Result<(), ServiceError>| {
         saving.set(false);
+        deleting.set(false);
         match result {
             Ok(()) => {
                 target.set(FormTarget::Closed);
@@ -245,6 +249,7 @@ fn WishFormBody(
             }
             clear_errors();
             saving.set(true);
+            deleting.set(true);
             let service = service.get_value();
             spawn_local(async move { finish(service.remove(&current).await) });
         }
@@ -335,7 +340,11 @@ fn WishFormBody(
             }}
         </div>
         {move || general_error.get().map(|m| view! { <Notice message=m /> })}
-        <Button variant=ButtonVariant::Primary busy=saving on_click=save>
+        <Button
+            variant=ButtonVariant::Primary
+            busy=Signal::derive(move || saving.get() && !deleting.get())
+            on_click=save
+        >
             "Guardar"
         </Button>
         {delete_block}

@@ -25,18 +25,22 @@ mod root {
     use crate::screens::my_list::MyList;
     use crate::screens::{IdentityHandle, Me, Refresh, ServiceHandle, View, bump};
 
-    /// Servicio con adaptadores en memoria (solo `--features demo`).
+    /// Servicio con adaptadores en memoria, solo si falta la configuración de Supabase
+    /// y se compiló con `--features demo`. Nunca reemplaza a Supabase cuando existe.
     #[cfg(feature = "demo")]
     fn fallback_service() -> Option<Rc<WishService>> {
         use deseos::memory::{InMemoryImageStorage, InMemoryWishRepository};
 
-        Some(Rc::new(WishService::new(
+        let service = Rc::new(WishService::new(
             Rc::new(InMemoryWishRepository::new()),
             Rc::new(InMemoryImageStorage::new()),
-        )))
+        ));
+        seed(service.clone());
+        Some(service)
     }
 
-    /// Unos deseos de ejemplo para ver las pantallas con datos (solo `--features demo`).
+    /// Unos deseos de ejemplo para ver las pantallas con datos. Solo se llama desde el
+    /// camino de respaldo en memoria (`--features demo` sin configuración de Supabase).
     #[cfg(feature = "demo")]
     fn seed(service: Rc<WishService>) {
         use deseos::WishDraft;
@@ -136,8 +140,6 @@ mod root {
         };
         let identity: Rc<dyn IdentityStore> = Rc::new(LocalStorageIdentityStore);
         leptos::mount::mount_to_body(move || {
-            #[cfg(feature = "demo")]
-            seed(service.clone());
             // Rc no es Send/Sync: se guardan en StoredValue local (que sí es Copy + Send + Sync).
             provide_context::<ServiceHandle>(StoredValue::new_local(service.clone()));
             provide_context::<IdentityHandle>(StoredValue::new_local(identity.clone()));
